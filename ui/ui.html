@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>AI Voice Detection</title>
+
+<style>
+body{
+ background:#0f172a;
+ color:white;
+ font-family:Arial;
+ text-align:center;
+ padding-top:60px;
+}
+.box{
+ background:#1e293b;
+ width:400px;
+ margin:auto;
+ padding:30px;
+ border-radius:10px;
+}
+button{
+ background:#38bdf8;
+ border:none;
+ padding:10px;
+ width:90%;
+ margin-top:10px;
+}
+input,select{
+ width:90%;
+ padding:10px;
+ margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+<h2>AI Voice Detection</h2>
+
+<select id="language">
+<option>English</option>
+<option>Tamil</option>
+<option>Hindi</option>
+<option>Telugu</option>
+<option>Malayalam</option>
+</select>
+
+<input type="file" id="audio">
+
+<button onclick="sendAudio()">Detect</button>
+
+<p id="result"></p>
+</div>
+
+<script>
+function sendAudio(){
+
+let file=document.getElementById("audio").files[0];
+
+if(!file){
+ alert("Select audio file");
+ return;
+}
+
+let reader=new FileReader();
+
+reader.onload=function(){
+
+let base64=reader.result.split(",")[1];
+
+fetch("http://127.0.0.1:8000/detect",{
+ method:"POST",
+ headers:{"Content-Type":"application/json"},
+ body:JSON.stringify({
+   audio_base64:base64,
+   language:document.getElementById("language").value
+ })
+})
+.then(res=>res.json())
+.then(data=>{
+ document.getElementById("result").innerHTML=
+ "Prediction: "+data.prediction+
+ "<br>Confidence: "+data.confidence+
+ "<br>Language: "+data.language;
+})
+.catch(err=>{
+ document.getElementById("result").innerHTML="API Error";
+ console.log(err);
+});
+
+};
+
+reader.readAsDataURL(file);
+}
+</script>
+
+</body>
+</html>
